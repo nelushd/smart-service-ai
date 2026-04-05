@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Service Request Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-layer"></div>
+  <main class="container">
+    <header>
+      <h1>Smart Service Platform</h1>
+      <p>AI + Agentic workflow for real-time service operations</p>
+    </header>
+
+    <section class="panel grid-2">
+      <div>
+        <h2>Create Request</h2>
+        <form id="requestForm">
+          <input id="title" placeholder="Title" required />
+          <textarea id="description" placeholder="Description" required></textarea>
+          <div class="row">
+            <select id="category">
+              <option value="AUTO">Category: AUTO</option>
+              <option value="NETWORK">NETWORK</option>
+              <option value="HARDWARE">HARDWARE</option>
+              <option value="SOFTWARE">SOFTWARE</option>
+              <option value="FACILITIES">FACILITIES</option>
+              <option value="SECURITY">SECURITY</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+            <select id="priority">
+              <option value="AUTO">Priority: AUTO</option>
+              <option value="LOW">LOW</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="HIGH">HIGH</option>
+              <option value="CRITICAL">CRITICAL</option>
+            </select>
+          </div>
+          <input id="location" placeholder="Location" required />
+          <button type="submit">Submit Request</button>
+        </form>
+      </div>
+      <div>
+        <h2>AI Analyze</h2>
+        <button id="analyzeBtn" class="secondary">Analyze Current Form</button>
+        <pre id="analysisResult">No analysis yet.</pre>
+
+        <h2>AI Chat to Request</h2>
+        <textarea id="chatInput" placeholder="Describe issue in natural language"></textarea>
+        <button id="chatBtn" class="secondary">Convert with AI</button>
+        <pre id="chatResult">No chat conversion yet.</pre>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Dashboard</h2>
+      <div id="dashboardCards" class="cards"></div>
+      <h3>Recent Alerts</h3>
+      <ul id="alerts"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Requests</h2>
+      <div class="row filters">
+        <select id="filterStatus">
+          <option value="">All Status</option>
+          <option value="NEW">NEW</option>
+          <option value="ASSIGNED">ASSIGNED</option>
+          <option value="IN_PROGRESS">IN_PROGRESS</option>
+          <option value="COMPLETED">COMPLETED</option>
+        </select>
+        <select id="filterCategory">
+          <option value="">All Category</option>
+          <option value="NETWORK">NETWORK</option>
+          <option value="HARDWARE">HARDWARE</option>
+          <option value="SOFTWARE">SOFTWARE</option>
+          <option value="FACILITIES">FACILITIES</option>
+          <option value="SECURITY">SECURITY</option>
+          <option value="OTHER">OTHER</option>
+        </select>
+        <select id="filterPriority">
+          <option value="">All Priority</option>
+          <option value="LOW">LOW</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HIGH">HIGH</option>
+          <option value="CRITICAL">CRITICAL</option>
+        </select>
+        <button id="applyFilter" class="secondary">Apply Filters</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Assigned</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="requestTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

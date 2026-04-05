@@ -1,3 +1,4 @@
+import os
 from datetime import datetime
 
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -41,12 +42,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# Mount static files from frontend folder
+static_path = os.path.join(os.path.dirname(__file__), "../../frontend/static")
+app.mount("/static", StaticFiles(directory=static_path), name="static")
 
 
 @app.get("/")
 def home():
-    return FileResponse("static/index.html")
+    static_path = os.path.join(os.path.dirname(
+        __file__), "../../frontend/static/index.html")
+    return FileResponse(static_path)
 
 
 @app.post("/ai/analyze", response_model=AIAnalyzeOutput)

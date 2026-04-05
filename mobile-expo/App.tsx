@@ -35,7 +35,7 @@ type Dashboard = {
 };
 
 const Tab = createBottomTabNavigator();
-const API_BASE = 'http://10.0.2.2:8000';
+const API_BASE = 'http://10.16.134.25:8000';
 const api = axios.create({ baseURL: API_BASE, timeout: 10000 });
 
 function DashboardScreen() {

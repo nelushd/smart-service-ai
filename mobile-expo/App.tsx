@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   Alert,
   FlatList,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import axios from 'axios';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type ServiceRequest = {
   id: number;
@@ -61,24 +61,26 @@ function DashboardScreen() {
   if (loading) return <ActivityIndicator style={styles.loader} size="large" />;
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.heading}>Dashboard</Text>
-      <View style={styles.cardRow}>
-        <StatCard label="Total" value={String(data?.total_requests ?? 0)} />
-        <StatCard label="SLA" value={String(data?.open_sla_breaches ?? 0)} />
-      </View>
-      <Text style={styles.sectionTitle}>By Status</Text>
-      {Object.entries(data?.by_status ?? {}).map(([k, v]) => (
-        <Text key={k} style={styles.lineItem}>{k}: {v}</Text>
-      ))}
-      <Text style={styles.sectionTitle}>By Priority</Text>
-      {Object.entries(data?.by_priority ?? {}).map(([k, v]) => (
-        <Text key={k} style={styles.lineItem}>{k}: {v}</Text>
-      ))}
-      <TouchableOpacity style={styles.button} onPress={() => void load()}>
-        <Text style={styles.buttonText}>Refresh</Text>
-      </TouchableOpacity>
-    </ScrollView>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <ScrollView contentContainerStyle={[styles.screen, styles.screenContent]} keyboardShouldPersistTaps="handled">
+        <Text style={styles.heading}>Dashboard</Text>
+        <View style={styles.cardRow}>
+          <StatCard label="Total" value={String(data?.total_requests ?? 0)} />
+          <StatCard label="SLA" value={String(data?.open_sla_breaches ?? 0)} />
+        </View>
+        <Text style={styles.sectionTitle}>By Status</Text>
+        {Object.entries(data?.by_status ?? {}).map(([k, v]) => (
+          <Text key={k} style={styles.lineItem}>{k}: {v}</Text>
+        ))}
+        <Text style={styles.sectionTitle}>By Priority</Text>
+        {Object.entries(data?.by_priority ?? {}).map(([k, v]) => (
+          <Text key={k} style={styles.lineItem}>{k}: {v}</Text>
+        ))}
+        <TouchableOpacity style={styles.button} onPress={() => void load()}>
+          <Text style={styles.buttonText}>Refresh</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -105,23 +107,25 @@ function RequestsScreen() {
   if (loading) return <ActivityIndicator style={styles.loader} size="large" />;
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <Text style={styles.heading}>Requests</Text>
-      <FlatList
-        data={items}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={{ gap: 10, paddingBottom: 20 }}
-        renderItem={({ item }) => (
-          <View style={styles.requestCard}>
-            <Text style={styles.requestTitle}>#{item.id} {item.title}</Text>
-            <Text style={styles.requestMeta}>{item.category} | {item.priority} | {item.status}</Text>
-            <Text style={styles.requestSummary}>{item.summary}</Text>
-          </View>
-        )}
-      />
-      <TouchableOpacity style={styles.button} onPress={() => void load()}>
-        <Text style={styles.buttonText}>Reload</Text>
-      </TouchableOpacity>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <View style={styles.screen}>
+        <Text style={styles.heading}>Requests</Text>
+        <FlatList
+          data={items}
+          keyExtractor={(item) => String(item.id)}
+          contentContainerStyle={{ gap: 10, paddingBottom: 20 }}
+          renderItem={({ item }) => (
+            <View style={styles.requestCard}>
+              <Text style={styles.requestTitle}>#{item.id} {item.title}</Text>
+              <Text style={styles.requestMeta}>{item.category} | {item.priority} | {item.status}</Text>
+              <Text style={styles.requestSummary}>{item.summary}</Text>
+            </View>
+          )}
+        />
+        <TouchableOpacity style={styles.button} onPress={() => void load()}>
+          <Text style={styles.buttonText}>Reload</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
@@ -157,26 +161,28 @@ function CreateScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <Text style={styles.heading}>Create Request</Text>
-      <TextInput style={styles.input} placeholder="Title" value={title} onChangeText={setTitle} />
-      <TextInput
-        style={[styles.input, styles.textArea]}
-        placeholder="Description"
-        multiline
-        value={description}
-        onChangeText={setDescription}
-      />
-      <TextInput style={styles.input} placeholder="Location" value={location} onChangeText={setLocation} />
-      <TouchableOpacity
-        style={[styles.button, !canSubmit || busy ? styles.buttonDisabled : null]}
-        disabled={!canSubmit || busy}
-        onPress={() => void submit()}
-      >
-        <Text style={styles.buttonText}>{busy ? 'Creating...' : 'Create'}</Text>
-      </TouchableOpacity>
-      <Text style={styles.hint}>API URL: {API_BASE}</Text>
-    </ScrollView>
+    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+      <ScrollView contentContainerStyle={[styles.screen, styles.screenContent]} keyboardShouldPersistTaps="handled">
+        <Text style={styles.heading}>Create Request</Text>
+        <TextInput style={styles.input} placeholder="Title" value={title} onChangeText={setTitle} />
+        <TextInput
+          style={[styles.input, styles.textArea]}
+          placeholder="Description"
+          multiline
+          value={description}
+          onChangeText={setDescription}
+        />
+        <TextInput style={styles.input} placeholder="Location" value={location} onChangeText={setLocation} />
+        <TouchableOpacity
+          style={[styles.button, !canSubmit || busy ? styles.buttonDisabled : null]}
+          disabled={!canSubmit || busy}
+          onPress={() => void submit()}
+        >
+          <Text style={styles.buttonText}>{busy ? 'Creating...' : 'Create'}</Text>
+        </TouchableOpacity>
+        <Text style={styles.hint}>API URL: {API_BASE}</Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -191,9 +197,27 @@ function StatCard({ label, value }: { label: string; value: string }) {
 
 export default function App() {
   return (
+    <SafeAreaProvider>
+      <AppShell />
+    </SafeAreaProvider>
+  );
+}
+
+function AppShell() {
+  const insets = useSafeAreaInsets();
+
+  return (
     <NavigationContainer>
       <StatusBar style="dark" />
-      <Tab.Navigator screenOptions={{ headerShown: false }}>
+      <Tab.Navigator
+        screenOptions={{
+          headerShown: false,
+          tabBarStyle: {
+            paddingBottom: Math.max(insets.bottom, 8),
+            height: 60 + Math.max(insets.bottom, 8),
+          },
+        }}
+      >
         <Tab.Screen name="Dashboard" component={DashboardScreen} />
         <Tab.Screen name="Requests" component={RequestsScreen} />
         <Tab.Screen name="Create" component={CreateScreen} />
@@ -203,9 +227,11 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flexGrow: 1, padding: 16, backgroundColor: '#f4f8fb' },
+  safeArea: { flex: 1, backgroundColor: '#f4f8fb' },
+  screen: { flex: 1, paddingHorizontal: 16, paddingTop: 12, backgroundColor: '#f4f8fb' },
+  screenContent: { paddingBottom: 16 },
   loader: { flex: 1, justifyContent: 'center' },
-  heading: { fontSize: 24, fontWeight: '700', marginBottom: 14, color: '#0f172a' },
+  heading: { fontSize: 24, fontWeight: '700', marginTop: 4, marginBottom: 14, color: '#0f172a' },
   sectionTitle: { fontSize: 16, fontWeight: '700', marginTop: 16, marginBottom: 8 },
   lineItem: { fontSize: 14, color: '#334155', marginBottom: 4 },
   cardRow: { flexDirection: 'row', gap: 10 },
